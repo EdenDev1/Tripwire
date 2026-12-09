@@ -44,6 +44,7 @@ while True:
         conn.sendall(b"\r\nLogin incorrect\r\n")
         log_event("login", addr, username, password)
     except OSError as e:
+        log_event("dropped", addr)
         print(f"{addr} dropped: {e}")
     finally:
         conn.close()
