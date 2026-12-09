@@ -19,11 +19,15 @@ print("Listening on port 2323")
 while True:
     conn, addr = server.accept()
     print(f"Connection from {addr}")
-    conn.sendall(b"Ubuntu 18.04 LTS\r\n\r\nlogin: ")
-    username = read_line(conn)
-    conn.sendall(b"Password: ")
-    password = read_line(conn)
-    conn.sendall(b"\r\nLogin incorrect\r\n")
-    print(f"Login attempt: {username} / {password}")
-
-    conn.close()
+    conn.settimeout(30)
+    try:
+        conn.sendall(b"Ubuntu 18.04 LTS\r\n\r\nlogin: ")
+        username = read_line(conn)
+        conn.sendall(b"Password: ")
+        password = read_line(conn)
+        conn.sendall(b"\r\nLogin incorrect\r\n")
+        print(f"Login attempt: {username} / {password}")
+    except OSError as e:
+        print(f"{addr} dropped: {e}")
+    finally:
+        conn.close()
