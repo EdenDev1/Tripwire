@@ -8,4 +8,5 @@ print("Listening on port 2323")
 while True:
     conn, addr = server.accept()
     print(f"Connection from {addr}")
+    conn.sendall(b"Ubuntu 18.04 LTS\r\n\r\nlogin: ")
     conn.close()
