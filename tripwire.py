@@ -1,4 +1,6 @@
 import socket
+import json
+from datetime import datetime, timezone
 
 
 def read_line(conn):
@@ -11,6 +13,20 @@ def read_line(conn):
     return data.decode(errors="ignore").strip()
 
 
+def log_event(event, addr, username="", password=""):
+    entry = {
+        "time": datetime.now(timezone.utc).isoformat(),
+        "event": event,
+        "ip": addr[0],
+        "port": addr[1],
+        "username": username,
+        "password": password,
+    }
+    with open("tripwire.log", "a", encoding="utf-8") as f:
+        f.write(json.dumps(entry) + "\n")
+    print(entry)
+
+
 server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 server.bind(("127.0.0.1", 2323))
 server.listen()
@@ -18,7 +34,7 @@ print("Listening on port 2323")
 
 while True:
     conn, addr = server.accept()
-    print(f"Connection from {addr}")
+    log_event("connect", addr)
     conn.settimeout(30)
     try:
         conn.sendall(b"Ubuntu 18.04 LTS\r\n\r\nlogin: ")
@@ -26,7 +42,7 @@ while True:
         conn.sendall(b"Password: ")
         password = read_line(conn)
         conn.sendall(b"\r\nLogin incorrect\r\n")
-        print(f"Login attempt: {username} / {password}")
+        log_event("login", addr, username, password)
     except OSError as e:
         print(f"{addr} dropped: {e}")
     finally:
