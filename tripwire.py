@@ -1,6 +1,7 @@
 import socket
 import json
 from datetime import datetime, timezone
+import threading
 
 
 def read_line(conn):
@@ -27,13 +28,7 @@ def log_event(event, addr, username="", password=""):
     print(entry)
 
 
-server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-server.bind(("127.0.0.1", 2323))
-server.listen()
-print("Listening on port 2323")
-
-while True:
-    conn, addr = server.accept()
+def handle_client(conn, addr):
     log_event("connect", addr)
     conn.settimeout(30)
     try:
@@ -48,3 +43,15 @@ while True:
         print(f"{addr} dropped: {e}")
     finally:
         conn.close()
+
+
+server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+server.bind(("127.0.0.1", 2323))
+server.listen()
+print("Listening on port 2323")
+
+while True:
+    conn, addr = server.accept()
+    thread = threading.Thread(target=handle_client,
+                              args=(conn, addr), daemon=True)
+    thread.start()
